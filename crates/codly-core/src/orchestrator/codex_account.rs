@@ -39,11 +39,11 @@ const CODEX_BUILTIN_EFFORTS: [&str; 4] = ["low", "medium", "high", "xhigh"];
 /// could not be asked.
 pub fn codex_catalog(asked: Result<Vec<ModelOption>>) -> ModelCatalog {
     match asked {
-        Ok(models) => ModelCatalog { models, source: ModelSource::Cli, problem: None },
+        Ok(models) => ModelCatalog { models, source: ModelSource::Cli, problem: None, key_problem: None },
         Err(e) => {
             let efforts: Vec<String> = CODEX_BUILTIN_EFFORTS.map(String::from).to_vec();
             let models = CODEX_BUILTIN.iter().map(|id| ModelOption { efforts: efforts.clone(), ..ModelOption::named(*id) }).collect();
-            ModelCatalog { models, source: ModelSource::BuiltIn, problem: Some(format!("{e:#}")) }
+            ModelCatalog { models, source: ModelSource::BuiltIn, problem: Some(format!("{e:#}")), key_problem: None }
         }
     }
 }
@@ -126,21 +126,37 @@ impl Inner {
         if provider == Provider::Codex {
             return Ok(self.codex_models().await?.into_iter().map(|m| m.id).collect());
         }
-        let key = self.byok_for(provider).await.ok().and_then(|(key, _)| key);
-        crate::env::list_models(provider, &self.base_env, key.as_ref().map(|k| k.expose())).await.map_err(|e| anyhow!(e))
+        Ok(self.cli_listing(provider).await?.0)
+    }
+
+    /// What a CLI other than Codex lists (`env::list_models`), with why the models of its
+    /// API-key vendor (byok.rs) are not in it although the user turned the vendor on: no key is
+    /// saved, or the token command failed. The list is then read on the CLI's own sign-in.
+    async fn cli_listing(&self, provider: Provider) -> Result<(Vec<String>, Option<String>)> {
+        let (key, key_problem) = match self.byok_for(provider).await {
+            Ok((Some(key), _)) => (Some(key), None),
+            Ok((None, _)) => (None, self.byok_missing(provider).await?),
+            Err(e) => (None, Some(format!("{e:#}"))),
+        };
+        let models = crate::env::list_models(provider, &self.base_env, key.as_ref().map(|k| k.expose())).await.map_err(|e| anyhow!(e))?;
+        Ok((models, key_problem))
     }
 
     /// The models of a CLI for a picker, with where the list comes from. Codex: its
     /// app-server's list with each model's efforts, or Codly's built-in list and the reason
     /// when the server cannot be asked. Claude: its aliases (built in; it has no list).
-    /// OpenCode: what `opencode models` prints. The others list nothing.
+    /// OpenCode: what `opencode models` prints, and why its OpenRouter models are missing when
+    /// OpenRouter is on without a working credential. The others list nothing.
     async fn model_catalog(&self, provider: Provider) -> Result<ModelCatalog> {
         if provider == Provider::Codex {
             return Ok(codex_catalog(self.codex_models().await));
         }
-        let models = self.cli_model_names(provider).await?.into_iter().map(ModelOption::named).collect();
-        let source = if provider == Provider::Opencode { ModelSource::Cli } else { ModelSource::BuiltIn };
-        Ok(ModelCatalog { models, source, problem: None })
+        let (names, key_problem) = self.cli_listing(provider).await?;
+        let models = names.into_iter().map(ModelOption::named).collect();
+        // Only OpenCode's list depends on the key: Claude's aliases are the same with or without.
+        let (source, key_problem) =
+            if provider == Provider::Opencode { (ModelSource::Cli, key_problem) } else { (ModelSource::BuiltIn, None) };
+        Ok(ModelCatalog { models, source, problem: None, key_problem })
     }
 
     /// Ask each Codex sign-in's app-server for the account's usage windows (what Codex's
@@ -249,7 +265,7 @@ mod tests {
     fn the_catalog_says_whether_the_cli_or_codly_listed_the_models() {
         let sol = ModelOption { id: "gpt-6.1-sol".into(), name: "GPT-6.1 Sol".into(), is_default: true, efforts: vec!["low".into()], default_effort: Some("low".into()) };
         let asked = codex_catalog(Ok(vec![sol.clone()]));
-        assert_eq!(asked, ModelCatalog { models: vec![sol], source: ModelSource::Cli, problem: None });
+        assert_eq!(asked, ModelCatalog { models: vec![sol], source: ModelSource::Cli, problem: None, key_problem: None });
 
         let fallback = codex_catalog(Err(anyhow!("Codex is not signed in").context("model/list")));
         assert_eq!(fallback.source, ModelSource::BuiltIn);

@@ -1293,6 +1293,13 @@ impl Inner {
         })
     }
 
+    /// Why `provider` gets no API-key credential although its vendor is on (`byok::Byok::missing`).
+    pub(super) async fn byok_missing(&self, provider: Provider) -> anyhow::Result<Option<String>> {
+        let Some(vendor) = crate::byok::Vendor::of(provider) else { return Ok(None) };
+        let settings = self.settings().byok;
+        Ok(tokio::task::spawn_blocking(move || crate::byok::global().missing(&settings, vendor)).await?)
+    }
+
     fn settings(&self) -> Settings {
         read(&self.settings).clone()
     }

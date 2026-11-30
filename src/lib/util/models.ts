@@ -59,12 +59,24 @@ export function optionLabel(m: ModelOption): string {
   return m.is_default ? `${m.name} (default)` : m.name;
 }
 
-/** Where a picker's list comes from, in one line. Null: nothing is listed. */
+/** Where a picker's list comes from, in one line, and why the models of the CLI's API-key
+ *  vendor are missing from it (`key_problem`). Null: nothing is listed and nothing is missing. */
 export function sourceNote(catalog: ModelCatalog | null, cli: string): string | null {
   if (!catalog) return null;
-  if (catalog.source === 'cli') return catalog.models.length ? `${cli}’s own list, read just now.` : null;
+  if (catalog.source === 'cli') {
+    const own = catalog.models.length ? `${cli}’s own list, read just now.` : null;
+    const missing = catalog.key_problem ? `No API-key models listed: ${catalog.key_problem}. See Settings → API keys.` : null;
+    return [own, missing].filter(Boolean).join(' ') || null;
+  }
   if (catalog.problem) return `Couldn’t ask ${cli} for its models (${catalog.problem}). This is Codly’s built-in list; you can type any other name.`;
   return catalog.models.length ? `Codly’s built-in names for ${cli}; you can type any other name.` : null;
+}
+
+/** The line under a picker that shows only its first `shown` models as choices: how to find the
+ *  others (OpenCode with OpenRouter lists hundreds). Null: every model is a choice. */
+export function moreNote(catalog: ModelCatalog | null, shown: number): string | null {
+  const n = catalog?.models.length ?? 0;
+  return n > shown ? `Showing ${shown} of ${n}: type in the box to find the others.` : null;
 }
 
 /** Why a picker does not show the CLI's own list, in the CLI's or Codly's words: the catalog
@@ -74,8 +86,9 @@ export function listTrouble(catalog: ModelCatalog | null, failed: string | null)
   return failed ?? catalog?.problem ?? null;
 }
 
-/** That trouble as the line a picker shows with its model field. Null: nothing went wrong. */
+/** That trouble, or the API-key models missing from the list, as the line a picker shows with
+ *  its model field. Null: nothing went wrong. */
 export function troubleNote(catalog: ModelCatalog | null, failed: string | null, cli: string): string | null {
   if (failed) return `Couldn’t load ${cli}’s model list (${failed}). You can still type a name.`;
-  return catalog?.problem ? sourceNote(catalog, cli) : null;
+  return catalog?.problem || catalog?.key_problem ? sourceNote(catalog, cli) : null;
 }
