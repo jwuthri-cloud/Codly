@@ -10,4 +10,9 @@ export type ModelCatalog = { models: Array<ModelOption>, source: ModelSource,
 /**
  * Why the CLI's own list is not shown, in the CLI's or Codly's words.
  */
-problem: string | null, };
+problem: string | null, 
+/**
+ * Why the models of the CLI's API-key vendor (byok.rs) are missing from its list although
+ * the vendor is on: "OpenRouter is on but no key is saved", or the token command's error.
+ */
+key_problem: string | null, };

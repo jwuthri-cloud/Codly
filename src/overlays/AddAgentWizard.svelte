@@ -23,7 +23,7 @@
     type HireTemplate,
   } from '../lib/util/hire';
   import { COMPANY_LABEL, PROVIDER_LABEL, idVar } from '../lib/util/labels';
-  import { effortLabel, effortsFor, keptEffort, optionLabel, sourceNote, troubleNote } from '../lib/util/models';
+  import { effortLabel, effortsFor, keptEffort, moreNote, optionLabel, sourceNote, troubleNote } from '../lib/util/models';
   import { ROLE_TITLES, joinModel, splitModel } from '../lib/util/team';
   import Dialog from '../components/Dialog.svelte';
   import Icon from '../components/Icon.svelte';
@@ -34,6 +34,8 @@
 
   const STEPS = ['Identity', 'Workspace', 'Engine', 'Briefing'] as const;
   const PROVIDERS: Provider[] = ['claude', 'codex', 'gemini', 'opencode', 'cursor', 'copilot'];
+  /** How many models the Model step shows as choices; the box under them finds the rest. */
+  const CHIPS = 8;
 
   const taken = store.agents.map((a) => a.color);
   const draft = blankManifest(ui.modelDialog?.provider ?? 'claude');
@@ -133,7 +135,8 @@
   const modelNote = $derived.by(() => {
     if (custom) return null;
     const cli = PROVIDER_LABEL[m.provider as Provider];
-    return troubleNote(catalog, catalogFailed, cli) ?? sourceNote(catalog, cli);
+    const note = troubleNote(catalog, catalogFailed, cli) ?? sourceNote(catalog, cli);
+    return [note, moreNote(catalog, CHIPS)].filter(Boolean).join(' ') || null;
   });
   /** Another model keeps the effort only if it takes that level. */
   function pickModel(name: string) {
@@ -390,11 +393,12 @@
           <span class="eyebrow">Model</span>
           <div class="choices" role="radiogroup" aria-label="Model">
             <button type="button" class="choice" role="radio" aria-checked={!picked.name} class:on={!picked.name} onclick={() => pickModel('')}><span class="radio"></span>CLI default</button>
-            {#each (catalog?.models ?? []).slice(0, 8) as option, oi (oi)}
+            {#each (catalog?.models ?? []).slice(0, CHIPS) as option, oi (oi)}
               <button type="button" class="choice" role="radio" aria-checked={picked.name === option.id} class:on={picked.name === option.id} onclick={() => pickModel(option.id)}><span class="radio"></span>{optionLabel(option)}</button>
             {/each}
           </div>
-          <input value={picked.name} oninput={(e) => pickModel(e.currentTarget.value)} placeholder="Other model name" aria-label="Other model name" spellcheck="false" autocomplete="off" />
+          <input value={picked.name} oninput={(e) => pickModel(e.currentTarget.value)} list="wizard-models" placeholder="Find or type a model name" aria-label="Other model name" spellcheck="false" autocomplete="off" />
+          <datalist id="wizard-models">{#each catalog?.models ?? [] as option, oi (oi)}<option value={option.id}>{optionLabel(option)}</option>{/each}</datalist>
           {#if modelNote}<span class="muted small">{modelNote}</span>{/if}
         </div>
         {#if efforts.length}
