@@ -829,6 +829,13 @@ export class MockTransport implements Transport {
         if (sim.settings.byok[v].kind === 'key') sim.settings = { ...sim.settings, byok: { ...sim.settings.byok, [v]: { kind: 'off' } } };
         return this.byokStatus();
       }
+      case 'byok_test': {
+        // The demo calls no vendor: a saved key or a command is taken as it is.
+        const v = a.vendor as Vendor;
+        const label = { anthropic: 'Anthropic', openai: 'OpenAI', openrouter: 'OpenRouter' }[v];
+        if (sim.settings.byok[v].kind === 'command') return { ok: true, detail: `${label} accepted the token.` };
+        return this.byokSaved[v] ? { ok: true, detail: `${label} accepted the key.` } : { ok: false, detail: `No ${label} key is saved.` };
+      }
       case 'agent_git':
         return mockAgentGit(sim.agents.get(String(a.agentId)), sim.now(), sim.log);
       case 'agent_diff': {

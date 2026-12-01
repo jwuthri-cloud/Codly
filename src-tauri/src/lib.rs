@@ -291,6 +291,7 @@ pub fn run() {
             onboarding_commands::byok_configure,
             onboarding_commands::byok_save_key,
             onboarding_commands::byok_clear_key,
+            onboarding_commands::byok_test,
             diagnostics::diagnostics,
             commands::cancel_task_tree,
             commands::finish_plan,

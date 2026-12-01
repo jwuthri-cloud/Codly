@@ -54,6 +54,7 @@ import type { Preview } from './gen/Preview';
 import type { PreviewAction } from './gen/PreviewAction';
 import type { PreviewSeen } from './gen/PreviewSeen';
 import type { PreviewSource } from './gen/PreviewSource';
+import type { ByokCheck } from './gen/ByokCheck';
 import type { ByokSource } from './gen/ByokSource';
 import type { ByokStatus } from './gen/ByokStatus';
 import type { Vendor } from './gen/Vendor';
@@ -628,6 +629,8 @@ export const api = {
   byokConfigure: (vendor: Vendor, source: ByokSource) => call<ByokStatus>('byok_configure', { vendor, source }),
   byokSaveKey: (vendor: Vendor, key: string) => call<ByokStatus>('byok_save_key', { vendor, key }),
   byokClear: (vendor: Vendor) => call<ByokStatus>('byok_clear_key', { vendor }),
+  /** Ask the vendor whether it takes the credential its CLI would get; never returns the credential. */
+  byokTest: (vendor: Vendor) => call<ByokCheck>('byok_test', { vendor }),
   /** The report for a bug report. It answers when the core did not start too; it probes the CLIs, so it takes a few seconds. */
   diagnostics: () => call<Diagnostics>('diagnostics'),
   /** Native folder picker (Tauri dialog plugin); in the browser a path prompt (repositories open through

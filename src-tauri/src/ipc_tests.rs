@@ -122,6 +122,7 @@ fn commands_round_trip_with_frontend_arg_names() {
             crate::onboarding_commands::byok_status,
             crate::onboarding_commands::byok_configure,
             crate::onboarding_commands::byok_save_key,
+            crate::onboarding_commands::byok_test,
             crate::diagnostics::diagnostics,
             crate::pr_commands::pull_request,
             crate::pr_commands::draft_pull_request,
@@ -270,6 +271,9 @@ fn commands_round_trip_with_frontend_arg_names() {
     assert_eq!(on["vendors"][1], json!({ "vendor": "openai", "source": { "kind": "command", "command": "mint-token openai" }, "key_saved": false }));
     assert_eq!(invoke(&wv, "byok_status", json!({})).unwrap()["vendors"][1]["source"]["kind"], "command");
     assert!(invoke(&wv, "byok_save_key", json!({ "vendor": "anthropic", "key": "two words" })).is_err());
+    // Test key: a token command that cannot run is an answer for the screen, not an error.
+    let test = invoke(&wv, "byok_test", json!({ "vendor": "openai" })).unwrap();
+    assert!(test["ok"] == false && test["detail"].as_str().unwrap().starts_with("The token command failed"), "{test}");
     invoke(&wv, "byok_configure", json!({ "vendor": "openai", "source": { "kind": "off" } })).unwrap();
 
     // Merging and its undo, with the keys the frontend sends. Nothing was merged here, so there
