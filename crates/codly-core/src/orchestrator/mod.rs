@@ -984,6 +984,25 @@ impl Core {
         self.inner.set_agent_model(agent_id, model).await
     }
 
+    /// Asks the vendor whether it takes the credential its CLI would get: a fresh token from the
+    /// token command, else the saved key (also while the vendor is off, to test it first). Every
+    /// outcome is a `ByokCheck` for the screen; it never carries the credential.
+    pub async fn byok_test(&self, vendor: crate::byok::Vendor) -> anyhow::Result<crate::byok_check::ByokCheck> {
+        use crate::byok::ByokSource;
+        use crate::byok_check::{ByokCheck, check};
+        let credential = match self.inner.settings().byok.get(vendor).clone() {
+            ByokSource::Command { command } => match crate::byok::mint(&command, &self.inner.base_env).await {
+                Ok(token) => token,
+                Err(e) => return Ok(ByokCheck::failed(format!("The token command failed: {e:#}"))),
+            },
+            ByokSource::Off | ByokSource::Key => match tokio::task::spawn_blocking(move || crate::byok::global().key(vendor)).await? {
+                Some(key) => key,
+                None => return Ok(ByokCheck::failed(format!("No {} key is saved.", vendor.label()))),
+            },
+        };
+        Ok(check(vendor, &credential).await)
+    }
+
     /// A BYOK key or source changed: forget the model lists of the CLIs it concerns and ask them
     /// again, so the Lead's model choices follow (the start-agent picker asks every time).
     pub fn byok_changed(&self) {

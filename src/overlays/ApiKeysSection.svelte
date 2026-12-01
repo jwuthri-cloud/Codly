@@ -3,11 +3,13 @@
   (Anthropic → Claude Code, OpenAI → Codex, OpenRouter → OpenCode). A source is off, a saved key,
   or a command that prints a short-lived token (workload identity federation); Claude and Codex
   re-run the command when the token expires. A key goes in once and never comes back: this
-  screen only knows "key saved". A command is not secret, so it is shown.
+  screen only knows "key saved". A command is not secret, so it is shown. Test asks the vendor
+  whether it takes the saved key or the command's token, and shows what it said.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { api } from '../lib/api';
+  import type { ByokCheck } from '../lib/gen/ByokCheck';
   import type { ByokSource } from '../lib/gen/ByokSource';
   import type { ByokStatus } from '../lib/gen/ByokStatus';
   import type { Vendor } from '../lib/gen/Vendor';
@@ -33,6 +35,9 @@
   let pick = $state<Partial<Record<Vendor, ByokSource['kind']>>>({});
   let keys = $state<Record<Vendor, string>>({ anthropic: '', openai: '', openrouter: '' });
   let commands = $state<Record<Vendor, string>>({ anthropic: '', openai: '', openrouter: '' });
+  /** The last test's answer per vendor, until its credential changes. */
+  let tested = $state<Partial<Record<Vendor, ByokCheck>>>({});
+  let testing = $state<Vendor | null>(null);
 
   async function refresh() {
     if ((await byok.load()) && byok.value) showCommands(byok.value);
@@ -46,6 +51,17 @@
   function load(s: ByokStatus) {
     byok.set(s);
     showCommands(s);
+  }
+
+  async function test(v: Vendor) {
+    testing = v;
+    try {
+      tested[v] = await api.byokTest(v);
+    } catch (e) {
+      tested[v] = { ok: false, detail: e instanceof Error ? e.message : String(e) };
+    } finally {
+      testing = null;
+    }
   }
 
   const of = (v: Vendor) => st?.vendors.find((x) => x.vendor === v);
@@ -77,6 +93,7 @@
     const key = keys[v].trim();
     if (!key) return;
     if (!(await run(() => api.byokSaveKey(v, key), 'Key saved'))) return;
+    delete tested[v];
     keys[v] = ''; // gone from the screen at once
     if (await run(() => api.byokConfigure(v, { kind: 'key' }))) delete pick[v];
   }
@@ -84,7 +101,10 @@
   async function saveCommand(v: Vendor) {
     const command = commands[v].trim();
     if (!command) return;
-    if (await run(() => api.byokConfigure(v, { kind: 'command', command }), 'Token command saved')) delete pick[v];
+    if (await run(() => api.byokConfigure(v, { kind: 'command', command }), 'Token command saved')) {
+      delete pick[v];
+      delete tested[v];
+    }
   }
 </script>
 
@@ -115,14 +135,22 @@
           <form class="row" onsubmit={(e) => { e.preventDefault(); void saveKey(v.id); }}>
             <input class="field wide" type="password" bind:value={keys[v.id]} placeholder={cur?.key_saved ? 'Replace the saved key' : v.placeholder} spellcheck="false" autocomplete="off" aria-label="{v.label} API key" disabled={busy} />
             <button class="btn" type="submit" disabled={busy || !keys[v.id].trim()}>Save key</button>
-            {#if cur?.key_saved}<button class="btn" type="button" disabled={busy} onclick={() => run(() => api.byokClear(v.id), 'Key removed')}>Remove</button>{/if}
+            {#if cur?.key_saved}
+              <button class="btn" type="button" disabled={busy || !!testing} onclick={() => test(v.id)}>{testing === v.id ? 'Testing…' : 'Test key'}</button>
+              <button class="btn" type="button" disabled={busy} onclick={async () => (await run(() => api.byokClear(v.id), 'Key removed')) && delete tested[v.id]}>Remove</button>
+            {/if}
           </form>
         {:else if shown(v.id) === 'command'}
           <form class="row" onsubmit={(e) => { e.preventDefault(); void saveCommand(v.id); }}>
             <input class="field wide mono" type="text" bind:value={commands[v.id]} placeholder="a command that prints one token, e.g. ~/bin/get-token {v.id}" spellcheck="false" autocomplete="off" aria-label="{v.label} token command" disabled={busy} />
             <button class="btn" type="submit" disabled={busy || !commands[v.id].trim()}>Save</button>
+            {#if cur?.source.kind === 'command'}<button class="btn" type="button" disabled={busy || !!testing} onclick={() => test(v.id)}>{testing === v.id ? 'Testing…' : 'Test'}</button>{/if}
           </form>
           <p class="desc">Runs with <code>/bin/sh -c</code> in your login environment, no input, and must print only the token. {v.id === 'openrouter' ? 'Codly runs it once per agent start.' : `${v.cli} runs it again before the token expires.`}</p>
+        {/if}
+        {#if tested[v.id] && shown(v.id) !== 'off'}
+          {@const t = tested[v.id]}
+          <p class="desc result" class:good={t?.ok} class:bad={!t?.ok} role="status">{t?.ok ? '✓' : '✗'} {t?.detail}</p>
         {/if}
       </div>
     {/each}
@@ -153,4 +181,6 @@
   .btn { height: 32px; padding: 0 14px; border-radius: var(--r-full); background: var(--surface-2); font-weight: var(--w-med); font-size: var(--t-sm); }
   .btn:hover:not(:disabled) { background: var(--surface-3); }
   .btn:disabled { opacity: 0.5; }
+  .result.good { color: var(--ok); }
+  .result.bad { color: var(--bad); }
 </style>

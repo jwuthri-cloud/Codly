@@ -20,6 +20,7 @@
 //! - `inbound`      webhooks and Slack: outside messages for the Lead, secrets in the Keychain
 //! - `install`      onboarding: trusted install commands per CLI, run in a visible terminal
 //! - `byok`         opt-in: your own API key per vendor, in the Keychain, each for one CLI only
+//! - `byok_check`   Settings → API keys → Test key: one read-only call to the vendor
 //! - `quota`        opt-in: a Claude sign-in's usage, read with its OAuth token (`read_claude_quota`)
 //! - `hire`         hire manifests (the add-agent wizard's import/AI draft): strict validation
 //! - `lot`          build mode's lots: the ready-made Studio and Garage, a repo's first lot, checks
@@ -35,6 +36,7 @@ pub mod adapters;
 pub mod dictation;
 pub mod blockers;
 pub mod byok;
+pub mod byok_check;
 pub mod career;
 pub mod env;
 pub mod git;

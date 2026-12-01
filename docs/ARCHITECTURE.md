@@ -731,6 +731,7 @@ crates/codly-core/src/    the engine: no Tauri dependency
   pty.rs            terminals
   quota.rs          opt-in: Claude usage through the sign-in's OAuth token (`read_claude_quota`)
   byok.rs           opt-in: your own API key per vendor (Keychain), each for one CLI only
+  byok_check.rs     Settings → API keys → Test key: one read-only vendor call through curl
   dictation.rs      opt-in: Free Flow dictation through Groq Whisper (key in the Keychain)
   inbound/          webhook listener, Slack source (not connected yet), secrets.rs (Keychain)
   triggers.rs       schedules and network mode: pure policy
