@@ -252,6 +252,55 @@ fn voice_token(path: &Path) -> Option<String> {
     (token.len() >= 32 && token.bytes().all(|b| b.is_ascii_hexdigit())).then(|| token.to_string())
 }
 
+/// How long a relay that `voice/start.sh` launched may take to listen.
+const RELAY_START_WAIT: std::time::Duration = std::time::Duration::from_secs(20);
+
+/// `voice/start.sh` of the checkout this binary was built in (`<repo>/target/<profile>/codly`).
+/// None for an installed app, which ships no relay.
+fn voice_start_script(exe: &Path) -> Option<std::path::PathBuf> {
+    let script = exe.parent()?.parent()?.parent()?.join("voice/start.sh");
+    script.is_file().then_some(script)
+}
+
+/// A connection to the relay on `port`. When nothing listens there, `script` (`voice/start.sh`)
+/// starts the relay and this waits up to `wait` for it to listen, so the mic works without a
+/// manual start after a crash or a reboot. A lock keeps two calls from starting two relays:
+/// `start.sh` stops a live relay, which would cut the other call.
+async fn relay_stream(port: u16, script: Option<&Path>, wait: std::time::Duration) -> Result<tokio::net::TcpStream, String> {
+    static STARTING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let connect = || tokio::net::TcpStream::connect(("127.0.0.1", port));
+    if let Ok(s) = connect().await {
+        return Ok(s);
+    }
+    let _starting = STARTING.lock().await;
+    if let Ok(s) = connect().await {
+        return Ok(s); // the call that held the lock started it
+    }
+    let Some(script) = script else {
+        return Err(format!("the voice relay is not running on port {port}, and this build has no voice/start.sh to start it"));
+    };
+    let out = tokio::process::Command::new(script)
+        .env("CODLY_VOICE_PORT", port.to_string())
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .output()
+        .await
+        .map_err(|e| format!("could not run {}: {e}", script.display()))?;
+    if !out.status.success() {
+        let err: String = String::from_utf8_lossy(&out.stderr).trim().chars().take(300).collect();
+        return Err(format!("{} failed ({}): {err}", script.display(), out.status));
+    }
+    let deadline = tokio::time::Instant::now() + wait;
+    while tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        if let Ok(s) = connect().await {
+            return Ok(s);
+        }
+    }
+    Err(format!("the voice relay did not listen on port {port} within {} s of {}; see its relay.log", wait.as_secs(), script.display()))
+}
+
 /// The handshake `codly serve` sends to the relay in the browser's place. It carries the relay's
 /// token and no `Origin`: the relay refuses a handshake without the first or with the second, so
 /// a web page or another program that finds the relay's port cannot open a voice session.
@@ -272,9 +321,14 @@ async fn voice(req: Request<Incoming>) -> Res {
         return text(StatusCode::BAD_REQUEST, "expected a WebSocket handshake");
     };
     let port = voice_port();
-    let mut upstream = match tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
+    let script = std::env::current_exe().ok().and_then(|exe| voice_start_script(&exe));
+    let mut upstream = match relay_stream(port, script.as_deref(), RELAY_START_WAIT).await {
         Ok(s) => s,
-        Err(_) => return text(StatusCode::BAD_GATEWAY, &format!("the voice relay is not running on port {port} (start it with voice/start.sh)")),
+        Err(e) => {
+            // The browser sees only a closed socket; the reason goes to the server log.
+            tracing::warn!("voice: {e}");
+            return text(StatusCode::BAD_GATEWAY, &e);
+        }
     };
     let token = std::env::var_os("HOME").and_then(|home| voice_token(&voice_token_path(Path::new(&home), port)));
     let Some(token) = token else {
@@ -544,6 +598,8 @@ fn text(status: StatusCode, msg: &str) -> Res {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     #[test]
@@ -589,6 +645,72 @@ mod tests {
         assert_eq!(voice_token(&path), None);
         std::fs::write(&path, format!("{token}\r\nOrigin: x")).unwrap();
         assert_eq!(voice_token(&path), None);
+    }
+
+    #[test]
+    fn the_start_script_is_found_next_to_a_built_binary_only() {
+        let repo = tempfile::tempdir().unwrap();
+        let exe = repo.path().join("target/release/codly");
+        assert_eq!(voice_start_script(&exe), None, "an installed app ships no relay");
+        std::fs::create_dir_all(repo.path().join("voice")).unwrap();
+        std::fs::write(repo.path().join("voice/start.sh"), "").unwrap();
+        assert_eq!(voice_start_script(&exe), Some(repo.path().join("voice/start.sh")));
+    }
+
+    fn free_port() -> u16 {
+        std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
+    }
+
+    /// An executable shell script in `dir`.
+    fn script(dir: &Path, body: &str) -> std::path::PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        let path = dir.join("start.sh");
+        std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        path
+    }
+
+    #[tokio::test]
+    async fn a_live_relay_is_used_and_never_restarted() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let dir = tempfile::tempdir().unwrap();
+        let start = script(dir.path(), &format!("touch {}/ran", dir.path().display()));
+        assert!(relay_stream(port, Some(&start), Duration::from_secs(1)).await.is_ok());
+        assert!(!dir.path().join("ran").exists(), "start.sh stops a live relay, so it must not run");
+    }
+
+    #[tokio::test]
+    async fn a_missing_relay_is_started_and_waited_for() {
+        let port = free_port();
+        let dir = tempfile::tempdir().unwrap();
+        // The fake relay listens a moment after start.sh returns, as the real one does.
+        let start = script(dir.path(), &format!("[ \"$CODLY_VOICE_PORT\" = {port} ] && touch {}/ran", dir.path().display()));
+        let ran = dir.path().join("ran");
+        let relay = tokio::spawn(async move {
+            while !ran.exists() {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            let l = tokio::net::TcpListener::bind(("127.0.0.1", port)).await.unwrap();
+            l.accept().await.unwrap()
+        });
+        assert!(relay_stream(port, Some(&start), Duration::from_secs(10)).await.is_ok());
+        relay.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn a_relay_that_cannot_start_says_why() {
+        let port = free_port();
+        let none = relay_stream(port, None, Duration::from_secs(1)).await.unwrap_err();
+        assert!(none.contains("no voice/start.sh"), "{none}");
+        let dir = tempfile::tempdir().unwrap();
+        let failing = script(dir.path(), "echo 'no ~/.config/wif/openai.env' >&2; exit 3");
+        let failed = relay_stream(port, Some(&failing), Duration::from_secs(1)).await.unwrap_err();
+        assert!(failed.contains("failed") && failed.contains("no ~/.config/wif/openai.env"), "{failed}");
+        let silent = script(dir.path(), "exit 0");
+        let late = relay_stream(port, Some(&silent), Duration::from_millis(300)).await.unwrap_err();
+        assert!(late.contains("did not listen"), "{late}");
     }
 
     #[test]
