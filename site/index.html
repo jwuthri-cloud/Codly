@@ -347,18 +347,24 @@
 
       <!-- ── download ── -->
       <section class="download" id="download" aria-labelledby="dl-title">
+        <!-- ponytail: links name the release; bump the version here with each release. -->
         <h2 id="dl-title">Move your crew in</h2>
         <p>
-          macOS 14 or later and at least one agent CLI, installed and signed in. Codly is early: there is no release yet, so
-          build it from source for now.
+          Codly 0.1.0 for macOS 14 or later. You also need at least one agent CLI, installed and signed in; Codly offers to
+          install the missing ones on first run.
         </p>
-        <pre><code>pnpm install
-pnpm tauri dev              <span># run the app from the checkout</span>
-scripts/install-app.sh      <span># or build Codly.app into /Applications</span></code></pre>
         <div class="ctas center">
-          <a class="btn ghost" href="https://github.com/jwuthri-cloud/Codly">Get the source</a>
-          <a class="btn ghost" href="https://github.com/jwuthri-cloud/Codly/releases">Releases</a>
+          <a class="btn big" href="https://github.com/jwuthri-cloud/Codly/releases/download/v0.1.0/Codly_0.1.0_aarch64.dmg">Download for Apple Silicon</a>
+          <a class="btn ghost" href="https://github.com/jwuthri-cloud/Codly/releases/download/v0.1.0/Codly_0.1.0_x64.dmg">Intel Mac</a>
         </div>
+        <p class="dl-note">
+          This early build is not signed with an Apple Developer ID, so macOS stops the first open. Close the message, open
+          System Settings → Privacy &amp; Security and choose <b>Open Anyway</b> next to Codly.
+          <a href="https://github.com/jwuthri-cloud/Codly/blob/v0.1.0/README.md#download">Details</a> ·
+          <a href="https://github.com/jwuthri-cloud/Codly/releases/download/v0.1.0/SHA256SUMS.txt">Checksums</a> ·
+          <a href="https://github.com/jwuthri-cloud/Codly/releases/tag/v0.1.0">Release notes</a> ·
+          <a href="https://github.com/jwuthri-cloud/Codly#build-from-source">Build from source</a>
+        </p>
       </section>
     </main>
 
