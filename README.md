@@ -25,7 +25,18 @@ supervisor and shows the same events in two views:
 - **World**: a three.js office. Agents walk to the library to search, to the server room to run
   tests, and raise a hand when they need you. Every work motion comes from a real event.
 
-![Codly's World view: coding agents at work in a 3D office](site/shots/office.jpg)
+![Codly's World view: agents on a break in the 3D office, with Bo's needs panel open](site/shots/office.jpg)
+
+Each agent is also a Sim. Its needs come from its real work: Energy drains over a shift, Focus is
+the context window it has left, Morale follows its checks, merges and reviews, and work makes it
+hungry and thirsty. Free agents look after themselves: a drink at the water cooler, a snack from
+the fridge or a meal from the stove, a nap on the sofa, a game on the PS5 or at the pool,
+foosball or ping-pong table. Moodlets on the name tags say why they feel what they feel. An
+exhausted agent finishes its task, goes home and comes back rested. The Lead never leaves its desk.
+
+![An agent's needs panel: Energy, Focus, Morale, Hunger and Thirst, with Hunger low while it eats at the fridge](site/shots/needs.jpg)
+
+![The lounge: two agents on the PS5 sofa, a hungry one by the fridge, a thirsty one at the water cooler](site/shots/breakroom.jpg)
 
 Status: early. This is the v0.1 vertical slice. Expect rough edges, and read
 [Limits and known gaps](#limits-and-known-gaps) before you point it at a repository you care about.
