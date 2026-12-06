@@ -3,11 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <title>Codly — your coding agents, working in plain sight</title>
-    <meta name="description" content="Codly runs Claude Code, Codex, Gemini CLI and OpenCode as one team on your Mac. A Lead plans, each agent works in its own git worktree, and nothing lands on your branch until you merge it." />
-    <meta property="og:title" content="Codly — your coding agents, working in plain sight" />
-    <meta property="og:description" content="The coding CLIs you already pay for, as one team on your Mac. Try the live demo on a fake repo." />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0a0d14" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)" />
+    <title>Codly — your coding agents, one living office</title>
+    <meta name="description" content="Codly runs Claude Code, Codex, Gemini CLI and OpenCode as one team in a 3D office on your Mac. Each agent works in its own git worktree, has needs, takes breaks and builds a career, and nothing lands on your branch until you press Merge." />
+    <meta property="og:title" content="Codly — your coding agents, one living office" />
+    <meta property="og:description" content="The coding CLIs you already have, as one crew in a cozy 3D office. Real work, real needs, and you press Merge. Try the live demo on a fake repo." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./site.css" />
   </head>
@@ -18,52 +20,238 @@
       <a class="brand" href="/" aria-label="Codly home">
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
           <defs><linearGradient id="dome" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#3ee6c9" /><stop offset=".5" stop-color="#62b6f7" /><stop offset="1" stop-color="#9a86ff" /></linearGradient></defs>
-          <path d="M3 17.5a9 9 0 0 1 18 0z" fill="#e9ecf4" />
+          <path d="M3 17.5a9 9 0 0 1 18 0z" fill="currentColor" />
           <path d="M10.6 8.6h2.8l1.5 8.9H9.1z" fill="url(#dome)" />
-          <rect x="2" y="18.6" width="20" height="2.2" rx="1.1" fill="#e9ecf4" opacity=".55" />
+          <rect x="2" y="18.6" width="20" height="2.2" rx="1.1" fill="currentColor" opacity=".55" />
         </svg>
         <span>Codly</span>
       </a>
       <nav aria-label="Sections">
+        <a href="#life">The office</a>
+        <a href="#career">Careers</a>
         <a href="#how">How it works</a>
-        <a href="#control">Control</a>
-        <a class="btn small" href="/demo/">Try the live demo</a>
+        <a href="#download">Download</a>
+        <a class="btn small" href="/demo/">Live demo</a>
       </nav>
     </header>
 
     <main id="main">
+      <!-- ── hero ── -->
       <section class="hero">
-        <p class="eyebrow">For macOS · runs Claude Code, Codex, Gemini CLI and OpenCode</p>
-        <h1>Your coding agents,<br /><em>working in plain sight.</em></h1>
-        <p class="lede">
-          Codly turns the coding CLIs you already pay for into one team. A Lead plans the work, each agent builds on its own
-          branch, and nothing lands on yours until you merge it.
-        </p>
-        <div class="ctas">
-          <a class="btn" href="/demo/">Try the live demo <span aria-hidden="true">→</span></a>
-          <span class="note">No install. A fake repo and a scripted team, in your browser.<span class="phone"> Best on a laptop or bigger screen.</span></span>
+        <div class="hero-text">
+          <p class="eyebrow"><span class="gem" aria-hidden="true"></span> For macOS · a team of coding agents, one living office</p>
+          <h1>Your coding agents<br /><em>live here now.</em></h1>
+          <p class="lede">
+            Codly runs <b>Claude Code</b>, <b>Codex</b>, <b>Gemini CLI</b> and <b>OpenCode</b> as one crew in a cozy 3D
+            office. A Lead plans, each agent builds in its own git worktree, and nothing lands on your branch until you
+            press <b class="merge">Merge</b>.
+          </p>
+          <p class="lede small">
+            In between, they get tired, grab a coffee, cook lunch, play on the PS5, go home to rest and get promoted.
+            Every one of those moments comes from real work.
+          </p>
+          <div class="ctas">
+            <a class="btn" href="/demo/">Try the live demo <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="#tour">Watch the tour</a>
+          </div>
+          <p class="note">The demo is the real interface on a fake repo, in your browser. Nothing to install.<span class="phone"> Best on a laptop or bigger screen.</span></p>
         </div>
+
+        <!-- a HUD card, styled after the office's own agent panel (SimsHud) -->
+        <div class="hud-stage" aria-hidden="true">
+          <div class="plumbob"></div>
+          <div class="queue">
+            <span class="q-now"><i class="av ada">A</i> Editing <code>src/theme.ts</code></span>
+            <span class="q-next"><b>2</b> Run the checks in the server room</span>
+          </div>
+          <div class="hud">
+            <div class="hud-head">
+              <i class="av ada big">A</i>
+              <div>
+                <p class="hud-name"><span class="gem"></span>Ada</p>
+                <p class="hud-sub"><b>Senior</b> · Claude Code · <span class="mood">Happy</span></p>
+                <p class="traits"><span>Perfectionist</span><span>Night owl</span></p>
+              </div>
+            </div>
+            <div class="tabs"><span class="on">Needs</span><span>Mood</span><span>Skills</span><span>Career</span></div>
+            <div class="needs">
+              <div class="need"><span>Energy</span><i class="bar"><b class="e"></b></i></div>
+              <div class="need"><span>Focus</span><i class="bar"><b class="f"></b></i></div>
+              <div class="need"><span>Morale</span><i class="bar"><b class="m"></b></i></div>
+              <div class="need"><span>Hunger</span><i class="bar"><b class="h"></b></i></div>
+              <div class="need"><span>Thirst</span><i class="bar"><b class="t"></b></i></div>
+            </div>
+            <div class="xp"><span>Senior</span><i class="bar"><b></b></i><span>Staff</span></div>
+          </div>
+          <div class="toast t1"><b>🏆 Proud</b> Its work landed on the plan's branch</div>
+          <div class="toast t2"><b>🍝 Good meal</b> Cooked a real lunch at the stove</div>
+          <div class="toast t3 bad"><b>✋ Waiting on you</b> <code>git push</code> needs your OK</div>
+        </div>
+      </section>
+
+      <!-- the crew -->
+      <section class="crew" aria-label="The crew">
+        <ul>
+          <li><i class="av lead">L</i><span><b>Lead</b> plans, never goes home</span></li>
+          <li><i class="av ada">A</i><span><b>Ada</b> Claude Code</span></li>
+          <li><i class="av bo">B</i><span><b>Bo</b> Codex</span></li>
+          <li><i class="av cy">C</i><span><b>Cy</b> Gemini CLI</span></li>
+          <li><i class="av oc">O</i><span><b>Otto</b> OpenCode</span></li>
+        </ul>
+      </section>
+
+      <figure class="window">
+        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>acme/web — the office</span></div>
+        <a href="/demo/" aria-label="Open the live demo">
+          <!-- TODO(tour-sims-video): office.jpg is being re-shot with the Sims HUD; same name, no change needed here. -->
+          <img id="shot-office" src="./shots/office.jpg" width="2880" height="1800" alt="Codly's office view: a 3D office where each character is a coding agent. Agents work at desks while the Leads sit in their glass office, with their status in a strip along the top." />
+        </a>
+        <figcaption>
+          Every character is a real agent. They walk to the library to search, to the server room to run tests, and
+          raise a hand when they need you. No work motion is made up.
+        </figcaption>
+      </figure>
+
+      <!-- ── the Sims layer ── -->
+      <section class="life" id="life" aria-labelledby="life-title">
+        <header class="sec-head">
+          <p class="kicker">The office</p>
+          <h2 id="life-title">They have needs. <em>Real ones.</em></h2>
+          <p>
+            Each agent has a needs panel, like a character in a life sim. The numbers come from what it actually does:
+            no event, no change.
+          </p>
+        </header>
+
+        <ul class="need-cards">
+          <li style="--c: var(--ok)">
+            <p class="nc-top"><span class="nc-ico" aria-hidden="true">⚡</span><b>Energy</b></p>
+            <i class="bar" aria-hidden="true"><b style="--w: 62%"></b></i>
+            <p>Real working time drains it: about a 4-hour shift for a new hire, three times longer for a veteran. Waiting on you costs nothing.</p>
+          </li>
+          <li style="--c: var(--focus)">
+            <p class="nc-top"><span class="nc-ico" aria-hidden="true">🎯</span><b>Focus</b></p>
+            <i class="bar" aria-hidden="true"><b style="--w: 78%"></b></i>
+            <p>The context window it has left. Near full, it feels <em>Foggy</em>.</p>
+          </li>
+          <li style="--c: var(--gold)">
+            <p class="nc-top"><span class="nc-ico" aria-hidden="true">😊</span><b>Morale</b></p>
+            <i class="bar" aria-hidden="true"><b style="--w: 84%"></b></i>
+            <p>How its recent work went: passing checks, approvals and merges lift it, failures pull it down. A good mood makes its energy last longer.</p>
+          </li>
+          <li style="--c: var(--amber)">
+            <p class="nc-top"><span class="nc-ico" aria-hidden="true">🍳</span><b>Hunger</b></p>
+            <i class="bar" aria-hidden="true"><b style="--w: 34%"></b></i>
+            <p>Work makes it hungry over a few hours. A hungry agent spends its break in the kitchen.</p>
+          </li>
+          <li style="--c: var(--live)">
+            <p class="nc-top"><span class="nc-ico" aria-hidden="true">💧</span><b>Thirst</b></p>
+            <i class="bar" aria-hidden="true"><b style="--w: 55%"></b></i>
+            <p>Drains faster than hunger. The water cooler, the fridge or a coffee fix it.</p>
+          </li>
+        </ul>
+
+        <div class="moodlets" aria-label="Moodlets, from real events">
+          <span class="ml good">✅ Tests passed</span>
+          <span class="ml good">🏆 Proud</span>
+          <span class="ml good">👍 Approved</span>
+          <span class="ml good">🌟 Want fulfilled</span>
+          <span class="ml good">😄 Good company</span>
+          <span class="ml bad">✋ Waiting on you</span>
+          <span class="ml bad">🌫️ Foggy</span>
+          <span class="ml bad">😤 Frustrated</span>
+          <span class="ml bad">⚡ Jittery</span>
+          <span class="ml bad">🤒 Sick</span>
+        </div>
+
+        <div class="breaks">
+          <div class="breaks-text">
+            <h3>Breaks, the way you'd take them</h3>
+            <p>When there's no work for it, an agent finds something to do. Each break lasts a while, then it moves on.</p>
+            <ul class="break-list">
+              <li><span aria-hidden="true">☕</span><div><b>Coffee</b> +15% energy right away. Too many cups and it gets jittery, then sick.</div></li>
+              <li><span aria-hidden="true">🍝</span><div><b>Meals</b> A snack from the fridge, something from the microwave, or a real lunch at the stove, which lifts its mood.</div></li>
+              <li><span aria-hidden="true">🛋️</span><div><b>Naps</b> A tired agent takes the armchair, or a sofa if you bought one.</div></li>
+              <li><span aria-hidden="true">🎮</span><div><b>Games</b> The PS5, pool, foosball and ping-pong. Friends pair up; a gloomy agent plays alone.</div></li>
+              <li><span aria-hidden="true">🏠</span><div><b>Going home</b> Under 30% it's tired; at zero it finishes its task and goes home, back in a few minutes. Its conversation is kept. The Lead never goes home.</div></li>
+            </ul>
+          </div>
+          <figure class="shot">
+            <!-- TODO(tour-sims-video): breakroom.jpg comes from the sibling session; until it lands, the office shot stands in. -->
+            <img src="./shots/breakroom.jpg" onerror="this.onerror=null;this.src=document.getElementById('shot-office').src" width="2880" height="1800" loading="lazy" decoding="async" alt="The office break room: agents playing on the PS5 and at the foosball table, one napping in the armchair, another at the kitchen counter." />
+          </figure>
+        </div>
+
+        <p class="promise">
+          <b>The game never gets in the way.</b> Work is only shown when it happens, and an agent never appears to do work it
+          didn't do. Letting the office affect work (an agent at home gets no new task) is a setting, off by default.
+        </p>
+      </section>
+
+      <!-- ── careers ── -->
+      <section class="career" id="career" aria-labelledby="career-title">
+        <header class="sec-head">
+          <p class="kicker">Careers</p>
+          <h2 id="career-title">From intern <em>to legend.</em></h2>
+          <p>
+            An agent is promoted by its track record: commits, passing checks, approved reviews, merges. A promotion is when
+            Codly offers you a stronger model for it. You decide; nothing changes by itself.
+          </p>
+        </header>
+
+        <ol class="ladder">
+          <li><b>Intern</b><span>0 XP</span></li>
+          <li><b>Junior</b><span>60 XP</span></li>
+          <li><b>Senior</b><span>250 XP</span></li>
+          <li><b>Staff</b><span>800 XP</span></li>
+          <li class="legend"><b>Legend</b><span>Staff, 90 days, 150 merges, stamina 80</span></li>
+        </ol>
+
+        <ul class="perks">
+          <li><h3>Skills</h3><p>Levels 1 to 10, earned from the work it really does, like a skill bar in a life sim.</p></li>
+          <li><h3>Wants</h3><p>One small goal a day from real work, like “Make 3 commits” or “Review someone’s work”. Meeting it pays XP and a good moodlet.</p></li>
+          <li><h3>Friends and mentors</h3><p>Reviews, plans shipped together and breaks build friendships. A review from a Senior teaches an Intern more.</p></li>
+          <li><h3>Stamina</h3><p>Built from days on the crew, merges and shifts worked. A veteran tires slower and recovers faster.</p></li>
+          <li><h3>Traits and looks</h3><p>Pick traits that shape how it works, and give it a hairstyle, an outfit and glasses.</p></li>
+          <li><h3>Yours to keep</h3><p>Export an agent with its career, or transfer it to another of your offices.</p></li>
+        </ul>
+        <!-- TODO(tour-sims-video): swap in ./shots/needs.jpg (the agent's needs panel) here once it lands. -->
+        <figure class="shot narrow">
+          <img src="./shots/needs.jpg" onerror="this.onerror=null;this.src=document.getElementById('shot-done').src" width="2880" height="1800" loading="lazy" decoding="async" alt="An agent's panel in the office: its portrait, rank and mood, and bars for energy, focus, morale, hunger and thirst." />
+        </figure>
+      </section>
+
+      <!-- ── how a request runs ── -->
+      <section class="how" id="how" aria-labelledby="how-title">
+        <header class="sec-head">
+          <p class="kicker">The work</p>
+          <h2 id="how-title">How a request runs</h2>
+          <p>Under the cozy office is a serious tool. Here is what happens when you ask for something.</p>
+        </header>
+
+        <ol class="flow">
+          <li><span class="fn">1</span><b>Plan</b><p>The Lead reads the repo and proposes tasks, the files each may touch, the checks that prove it and the agent for each.</p></li>
+          <li><span class="fn">2</span><b>Work</b><p>Each task gets its own agent in its own git worktree. Two agents never edit the same file at once.</p></li>
+          <li><span class="fn">3</span><b>Checks</b><p>Codly commits the work, runs the task's checks and makes sure only the allowed files changed.</p></li>
+          <li><span class="fn">4</span><b>Review</b><p>Optionally, an agent from another vendor reviews it. A failure goes back to the worker.</p></li>
+          <li class="mine"><span class="fn">5</span><b>Merge</b><p>Work lands on Codly's own branch. Your branch moves only when you press Merge.</p></li>
+        </ol>
 
         <figure class="graph" aria-labelledby="graph-cap">
           <svg viewBox="0 0 1200 236" role="img" aria-labelledby="graph-cap">
             <defs>
               <linearGradient id="aurora" x1="0" x2="1"><stop offset="0" stop-color="#3ee6c9" /><stop offset=".5" stop-color="#62b6f7" /><stop offset="1" stop-color="#9a86ff" /></linearGradient>
             </defs>
-            <!-- your branch -->
             <text class="lbl" x="0" y="26">main</text>
             <path class="ln main" pathLength="1" d="M0 40H1200" style="--d: 0s" />
-            <!-- the plan's integration branch -->
             <path class="ln integ" pathLength="1" d="M60 40C92 40 92 100 124 100H1060" style="--d: .25s; --t: 2.3s" />
             <text class="lbl long" x="1030" y="88" text-anchor="end" style="--d: 1.9s">codly/dark-mode/integration</text>
-            <!-- t1 and t2 run side by side -->
             <path class="ln a1" pathLength="1" d="M150 100C176 100 176 156 202 156H520C546 156 546 100 572 100" style="--d: .55s" />
             <path class="ln a2" pathLength="1" d="M150 100C176 100 176 212 202 212H688C714 212 714 100 740 100" style="--d: .65s" />
             <text class="lbl a1" x="214" y="146" style="--d: .9s">t1 · Ada · Claude Code</text>
             <text class="lbl a2" x="214" y="202" style="--d: 1s">t2 · Bo · Codex</text>
-            <!-- t3 waits for both -->
             <path class="ln a3" pathLength="1" d="M772 100C798 100 798 156 824 156H996C1018 156 1018 100 1040 100" style="--d: 1.75s" />
             <text class="lbl a3" x="836" y="146" style="--d: 2s">t3 · Cy · Gemini CLI</text>
-            <!-- commits -->
             <g class="dots">
               <circle class="a1" cx="284" cy="156" r="5" style="--d: .95s" />
               <circle class="a1" cx="392" cy="156" r="5" style="--d: 1.1s" />
@@ -76,7 +264,6 @@
               <circle class="mg" cx="740" cy="100" r="6" style="--d: 1.7s" />
               <circle class="mg" cx="1040" cy="100" r="6" style="--d: 2.4s" />
             </g>
-            <!-- the merge only you make -->
             <path class="pending" d="M1060 100C1090 100 1090 40 1120 40" style="--d: 2.6s" />
             <circle class="you-ring" cx="1120" cy="40" r="13" style="--d: 2.9s" />
             <circle class="you" cx="1120" cy="40" r="7.5" style="--d: 2.6s" />
@@ -87,71 +274,31 @@
             merged into the plan's integration branch. Your <code>main</code> only moves when you merge.
           </figcaption>
         </figure>
-      </section>
 
-      <figure class="shot shot-hero">
-        <a href="/demo/" aria-label="Open the live demo">
-          <img src="./shots/office.jpg" width="2880" height="1800" alt="Codly's office view: a 3D office where each character is a coding agent. Ada, Bo and Fay work at desks while the Leads sit in their glass office, with their status shown in a strip along the top." />
-        </a>
-        <figcaption>
-          <span class="mono">The office</span> Every character is a real agent: Ada on Claude Code, Bo and Fay on Codex.
-          They only move when something happens: a file read, a command run, a question for you.
-        </figcaption>
-      </figure>
-
-      <section class="how" id="how" aria-labelledby="how-title">
-        <h2 id="how-title">How a request runs</h2>
-
-        <article class="step">
-          <div class="step-text">
-            <p class="num" aria-hidden="true">1</p>
-            <h3>The Lead turns your request into a plan</h3>
-            <p>
-              Ask in plain words. The Lead reads the repo and proposes a small plan: the tasks, the files each one may touch,
-              the checks that prove it works, and the agent best suited to each. Run it, change it or cancel it.
-            </p>
-          </div>
+        <div class="shots3">
           <figure class="shot">
             <img src="./shots/plan.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="A plan card in the conversation: three tasks for a dark mode toggle, assigned to Claude Code, Codex and Gemini CLI, with an assumption flagged and a Run plan button." />
+            <figcaption><b>The plan.</b> Run it, change it or cancel it.</figcaption>
           </figure>
-        </article>
-
-        <article class="step">
-          <div class="step-text">
-            <p class="num" aria-hidden="true">2</p>
-            <h3>Agents work side by side</h3>
-            <p>
-              Each task gets its own agent in its own git worktree, so two agents never edit the same file at once. Ask for
-              something else while they work: every request gets its own Lead, and the Leads plan around each other.
-            </p>
-          </div>
           <figure class="shot">
             <img src="./shots/planroom.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="The plan room: two tasks in progress with their agents and live checks, a third waiting on both, and a second request running in parallel." />
+            <figcaption><b>Side by side.</b> Every request gets its own Lead, and the Leads plan around each other.</figcaption>
           </figure>
-        </article>
-
-        <article class="step">
-          <div class="step-text">
-            <p class="num" aria-hidden="true">3</p>
-            <h3>Every change is checked before it merges</h3>
-            <p>
-              When an agent finishes, Codly runs the task's checks, makes sure only the allowed files changed, can ask a
-              reviewer from another vendor, and merges into the plan's branch. Agents' questions go to the Lead, and you see
-              the answers.
-            </p>
-          </div>
           <figure class="shot">
-            <img src="./shots/done.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="Finished task cards: each shows its diff size, the tests that passed, the branch it merged into and the files it produced, followed by an agent's question and the Lead's answer." />
+            <img id="shot-done" src="./shots/done.jpg" width="2880" height="1800" loading="lazy" decoding="async" alt="Finished task cards: each shows its diff size, the tests that passed, the branch it merged into and the files it produced, followed by an agent's question and the Lead's answer." />
+            <figcaption><b>Checked.</b> Diff size, passing tests and where it merged, on every task.</figcaption>
           </figure>
-        </article>
+        </div>
       </section>
 
+      <!-- ── control ── -->
       <section class="control" id="control" aria-labelledby="control-title">
         <div class="control-text">
-          <h2 id="control-title">You stay in charge</h2>
+          <p class="kicker">Control</p>
+          <h2 id="control-title">You stay <em>in charge.</em></h2>
           <p>
-            Agents ask before anything risky. You see the exact command, why the agent wants it, and what it could affect,
-            then approve it once, for the session, or say no.
+            Agents ask before anything risky. You see the exact command, why the agent wants it and what it could affect, then
+            approve it once, for the session, or say no.
           </p>
           <dl class="modes">
             <div><dt>Balanced</dt><dd>Codly settles the obvious cases. Anything risky, like <code>rm -rf</code>, <code>git push</code>, network installs or leaving the worktree, asks you.</dd></div>
@@ -164,44 +311,58 @@
         </figure>
       </section>
 
+      <!-- ── facts ── -->
       <section class="facts" aria-labelledby="facts-title">
-        <h2 id="facts-title">Built on what you already have</h2>
+        <header class="sec-head">
+          <p class="kicker">No new stack</p>
+          <h2 id="facts-title">Built on what <em>you already have.</em></h2>
+        </header>
         <ul>
-          <li>
-            <h3>Your subscriptions</h3>
-            <p>Codly drives Claude Code, Codex, Gemini CLI and OpenCode with the sign-ins you already use. Bring API-key models, OpenRouter included, through OpenCode.</p>
-          </li>
-          <li>
-            <h3>Several accounts</h3>
-            <p>Add a second Claude or Codex login. Codly sends each task to the account with the most quota left and stops using one near its limit.</p>
-          </li>
-          <li>
-            <h3>A memory that carries over</h3>
-            <p>Decisions and conventions you state are remembered across tasks, alongside a map of who changed what and why.</p>
-          </li>
-          <li>
-            <h3>Answers to “why?”</h3>
-            <p>Click any agent to see its task, its reasoning, the files it touched, what it cost and its terminal.</p>
-          </li>
-          <li>
-            <h3>No Codly servers</h3>
-            <p>No account to create and nothing to sync. Your CLIs talk to their own providers as before. Codly itself goes online only to install a CLI or a skill when you click, to fetch the tools agents start with, and for two features that are off until you turn them on: dictation and the Claude usage check.</p>
-          </li>
-          <li>
-            <h3>Pushes only when you say</h3>
-            <p>Work lands on Codly's own branches. Merging into yours is a button you press, and so is pushing it.</p>
-          </li>
+          <li><h3>Your subscriptions</h3><p>Codly drives Claude Code, Codex, Gemini CLI and OpenCode with the sign-ins you already use. Bring API-key models, OpenRouter included, through OpenCode.</p></li>
+          <li><h3>Several accounts</h3><p>Add a second Claude or Codex login. Codly sends each task to the account with the most quota left and stops using one near its limit.</p></li>
+          <li><h3>A memory that carries over</h3><p>Decisions and conventions you state are remembered across tasks, alongside a map of who changed what and why.</p></li>
+          <li><h3>Answers to “why?”</h3><p>Click any agent to see its task, its reasoning, the files it touched, what it cost and its terminal.</p></li>
+          <li><h3>No Codly servers</h3><p>No account to create and nothing to sync. Your CLIs talk to their own providers as before. Codly itself goes online only when you install a CLI or a skill, to fetch the tools agents start with, and for dictation and the Claude usage check, both off until you turn them on.</p></li>
+          <li><h3>Pushes only when you say</h3><p>Work lands on Codly's own branches. Merging into yours is a button you press, and so is pushing it.</p></li>
         </ul>
       </section>
 
-      <section class="final" aria-labelledby="final-title">
-        <h2 id="final-title">Watch a team work on <em>acme/web</em></h2>
+      <!-- ── tour + demo ── -->
+      <section class="final" id="tour" aria-labelledby="final-title">
+        <div class="final-card">
+          <div class="final-text">
+            <p class="kicker">See it</p>
+            <h2 id="final-title">Watch a crew work on <em>acme/web</em></h2>
+            <p>
+              The real interface, a fake repository and a scripted team adding a dark mode toggle. Approve their commands, open
+              the plan, read the diffs. Nothing runs on your machine.
+            </p>
+            <div class="ctas">
+              <a class="btn big" href="/demo/">Open the live demo <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <!-- TODO(tour-sims-video): point both links at the re-recorded tour's commit, as the README does. -->
+          <a class="tour" href="https://cdn.jsdelivr.net/gh/jwuthri-cloud/Codly@d04c830ab24184ce09c002354f8a287b34e12466/docs/media/codly-tour.mp4">
+            <img src="https://cdn.jsdelivr.net/gh/jwuthri-cloud/Codly@d04c830ab24184ce09c002354f8a287b34e12466/docs/media/codly-tour.jpg" width="1280" height="800" loading="lazy" decoding="async" alt="" />
+            <span class="play"><span aria-hidden="true">▶</span> Watch the 3-minute tour</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ── download ── -->
+      <section class="download" id="download" aria-labelledby="dl-title">
+        <h2 id="dl-title">Move your crew in</h2>
         <p>
-          The real interface, a fake repository and a scripted team adding a dark mode toggle. Approve their commands, open the
-          plan, read the diffs. Nothing runs on your machine.
+          macOS 14 or later and at least one agent CLI, installed and signed in. Codly is early: there is no release yet, so
+          build it from source for now.
         </p>
-        <a class="btn big" href="/demo/">Open the live demo <span aria-hidden="true">→</span></a>
-        <p class="soon">The macOS app is coming soon.</p>
+        <pre><code>pnpm install
+pnpm tauri dev              <span># run the app from the checkout</span>
+scripts/install-app.sh      <span># or build Codly.app into /Applications</span></code></pre>
+        <div class="ctas center">
+          <a class="btn ghost" href="https://github.com/jwuthri-cloud/Codly">Get the source</a>
+          <a class="btn ghost" href="https://github.com/jwuthri-cloud/Codly/releases">Releases</a>
+        </div>
       </section>
     </main>
 
@@ -210,5 +371,13 @@
       <span>For macOS 14 and later</span>
       <span>© 2026</span>
     </footer>
+    <script>
+      // Draw the plan's branches when they scroll into view (without JS they draw at load).
+      const g = document.querySelector('.graph');
+      if (g && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js');
+        new IntersectionObserver(([e], o) => e.isIntersecting && (g.classList.add('on'), o.disconnect()), { threshold: 0.4 }).observe(g);
+      }
+    </script>
   </body>
 </html>
