@@ -12,6 +12,7 @@ export function demoCatalog(provider: Provider): ModelCatalog {
     return {
       source: 'cli',
       problem: null,
+      key_problem: null,
       models: [
         { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', is_default: true, efforts: ['low', 'medium', 'high', 'xhigh'], default_effort: 'medium' },
         { id: 'gpt-6-luna', name: 'GPT-6 Luna', is_default: false, efforts: ['minimal', 'low', 'medium'], default_effort: 'low' },
@@ -19,5 +20,5 @@ export function demoCatalog(provider: Provider): ModelCatalog {
     };
   }
   const models = provider === 'claude' ? ['sonnet', 'opus', 'haiku', 'fable'].map(named) : [];
-  return { source: 'built_in', problem: null, models };
+  return { source: 'built_in', problem: null, key_problem: null, models };
 }

@@ -61,7 +61,9 @@ a second `codly serve`, but not to the network: nobody would see the link it pri
 
 `/api/voice/ws` is passed
 through to an optional voice relay on the same machine (`voice/relay.py`, OpenAI Realtime);
-without the relay the call fails with "the voice relay is not running". The relay takes a call
+when none listens, `codly serve` runs `voice/start.sh` of the checkout it was built from, once
+(a lock keeps two calls from starting two), and waits up to 20 s for it. An installed app has no
+`voice/`, so its call fails with "the voice relay is not running". The relay takes a call
 only from `codly serve`: it must carry the token the relay wrote for this user at its start
 (`~/.config/codly/voice-<port>.token`) and no browser `Origin`.
 
@@ -731,6 +733,7 @@ crates/codly-core/src/    the engine: no Tauri dependency
   pty.rs            terminals
   quota.rs          opt-in: Claude usage through the sign-in's OAuth token (`read_claude_quota`)
   byok.rs           opt-in: your own API key per vendor (Keychain), each for one CLI only
+  byok_check.rs     Settings → API keys → Test key: one read-only vendor call through curl
   dictation.rs      opt-in: Free Flow dictation through Groq Whisper (key in the Keychain)
   inbound/          webhook listener, Slack source (not connected yet), secrets.rs (Keychain)
   triggers.rs       schedules and network mode: pure policy

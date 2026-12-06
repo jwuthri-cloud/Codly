@@ -24,7 +24,7 @@ fn main() {
         "board_policy", "board_sweep", "board_archive", "list_connections", "update_connection",
         "storage_report", "storage_policy", "storage_clean", "storage_delete_worktree", "storage_delete_branch", "storage_delete_backup",
         "save_attachment", "hire_draft", "trust_agent", "office_digest", "set_agent_home", "note_rest", "note_hangout", "set_agent_tired", "bigger_model",
-        "install_cli", "byok_status", "byok_configure", "byok_save_key", "byok_clear_key",
+        "install_cli", "byok_status", "byok_configure", "byok_save_key", "byok_clear_key", "byok_test",
         "diagnostics",
         "cancel_task_tree", "finish_plan",
         "worktree_setup", "workspace_trust", "preview",

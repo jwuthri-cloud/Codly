@@ -3,7 +3,7 @@ import { api } from '../api';
 import type { ModelCatalog } from '../gen/ModelCatalog';
 import { ModelCatalogs } from '../state/modelCatalogs.svelte';
 
-const codex: ModelCatalog = { source: 'cli', problem: null, models: [{ id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', is_default: true, efforts: ['low', 'high'], default_effort: 'low' }] };
+const codex: ModelCatalog = { source: 'cli', problem: null, key_problem: null, models: [{ id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', is_default: true, efforts: ['low', 'high'], default_effort: 'low' }] };
 /** Let the answers of the calls made so far arrive. */
 const settle = () => new Promise((r) => setTimeout(r, 0));
 

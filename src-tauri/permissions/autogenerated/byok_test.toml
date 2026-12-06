@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-byok-test"
+description = "Enables the byok_test command without any pre-configured scope."
+commands.allow = ["byok_test"]
+
+[[permission]]
+identifier = "deny-byok-test"
+description = "Denies the byok_test command without any pre-configured scope."
+commands.deny = ["byok_test"]

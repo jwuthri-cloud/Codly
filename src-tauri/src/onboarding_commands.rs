@@ -3,6 +3,7 @@
 //! chosen in the core. A BYOK key only ever travels UI → secret store; every reply is a status.
 
 use codly_core::byok::{self, ByokSource, ByokStatus, Vendor};
+use codly_core::byok_check::ByokCheck;
 use codly_core::install::{self, InstallRun, InstallRung};
 use codly_core::model::Provider;
 use tauri::State;
@@ -58,6 +59,13 @@ pub async fn byok_save_key(state: State<'_, AppState>, vendor: Vendor, key: Stri
     tokio::task::spawn_blocking(move || byok::global().save_key(vendor, &key)).await.map_err(err)?.map_err(err)?;
     state.core().await?.byok_changed();
     status(&state).await
+}
+
+/// Asks the vendor whether it takes the credential its CLI would get (`Core::byok_test`). The
+/// reply is what the vendor said, never the credential.
+#[tauri::command]
+pub async fn byok_test(state: State<'_, AppState>, vendor: Vendor) -> R<ByokCheck> {
+    state.core().await?.byok_test(vendor).await.map_err(err)
 }
 
 /// Removes a vendor's key; a vendor that used it is switched off, so nothing waits on a missing key.

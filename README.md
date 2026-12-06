@@ -402,7 +402,8 @@ request a request starts from, reaches the Lead as quoted data, and the plans ma
   pull request, to use your `gh` for a pull request (it reads the pull request's state and checks
   only when you press Refresh) or to read an issue or a pull request you start a request from, and
   for two features that are off until you turn them on: dictation (audio goes to Groq with your
-  key) and Show Claude usage. The voice relay in `voice/` talks to OpenAI, and only if you run it.
+  key) and Show Claude usage. The voice relay in `voice/` talks to OpenAI, and only during a voice call
+  you start.
 - Inbound webhooks (Settings → Automation) listen on this Mac only (loopback) and are created
   switched off. A webhook message shows under its endpoint's name, not as yours, and a plan made
   from it waits for Run plan unless you let that endpoint run plans without asking. Until your next
@@ -541,8 +542,9 @@ debug lines (those of the libraries it uses go to the terminal only).
 - **Open in my terminal** works for Claude Code agents only, between turns, and never for the Lead.
 - Slack as an inbound source is not connected yet: its settings show "Not available yet".
 - `voice/` is experimental. Its start script needs the author's own OpenAI workload identity, so
-  nobody else can run it as it is; without it a voice call fails with "the voice relay is not
-  running".
+  nobody else can run it as it is. When no relay listens, a voice call in `codly serve` (a build
+  from this checkout) runs `voice/start.sh` and waits for it; if the script fails, the call ends and
+  the server log says why.
 - The browser demo has no git, `gh` or shell behind it: diffs, commits and command output there are
   made up.
 

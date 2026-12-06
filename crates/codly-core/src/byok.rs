@@ -195,6 +195,12 @@ impl Byok {
         }
     }
 
+    /// Why the vendor's CLI gets no credential although the user turned the vendor on: `Key`
+    /// with no key saved. None while off, with a key, or with a command.
+    pub fn missing(&self, settings: &ByokSettings, v: Vendor) -> Option<String> {
+        (matches!(settings.get(v), ByokSource::Key) && self.key(v).is_none()).then(|| format!("{} is on but no key is saved", v.label()))
+    }
+
     /// The vendors whose credential is in use (the billing badges).
     pub fn active(&self, settings: &ByokSettings) -> Vec<Vendor> {
         Vendor::ALL.into_iter().filter(|v| self.credential(settings, *v).is_some()).collect()
@@ -377,6 +383,20 @@ mod tests {
         assert_eq!(b.active(&s), vec![Vendor::Anthropic, Vendor::Openai]);
         s.anthropic = ByokSource::Off;
         assert_eq!(b.credential(&s, Vendor::Anthropic), None, "off keeps the key but hands it to nobody");
+    }
+
+    #[test]
+    fn missing_names_an_on_vendor_without_its_key() {
+        let b = byok();
+        let mut s = ByokSettings::default();
+        assert_eq!(b.missing(&s, Vendor::Openrouter), None, "off is not missing anything");
+        s.openrouter = ByokSource::Key;
+        assert_eq!(b.missing(&s, Vendor::Openrouter).as_deref(), Some("OpenRouter is on but no key is saved"));
+        b.save_key(Vendor::Openrouter, KEY).unwrap();
+        assert_eq!(b.missing(&s, Vendor::Openrouter), None);
+        s.openrouter = cmd("mint-openrouter");
+        b.clear_key(Vendor::Openrouter).unwrap();
+        assert_eq!(b.missing(&s, Vendor::Openrouter), None, "a command needs no saved key");
     }
 
     /// A vendor's key reaches its own CLI only; without it, every API key is scrubbed as before.
