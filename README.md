@@ -2,9 +2,9 @@
 
 **A team of coding agents, one living office.**
 
-[![Watch the 4-minute tour of Codly](docs/media/codly-tour.jpg)](https://cdn.jsdelivr.net/gh/jwuthri-cloud/Codly@bc6db12dc56104f50c94bd6325521b6bf60eb33b/docs/media/codly-tour.mp4)
+[![Watch the 4-minute tour of Codly](docs/media/codly-tour.jpg)](https://cdn.jsdelivr.net/gh/jwuthri-cloud/Codly@4ede8ce617a3cdd7f4bd92fe0ad1d0f002a115a8/docs/media/codly-tour.mp4)
 
-▶ [Watch the 4-minute tour](https://cdn.jsdelivr.net/gh/jwuthri-cloud/Codly@bc6db12dc56104f50c94bd6325521b6bf60eb33b/docs/media/codly-tour.mp4): ask the Lead, run its plan, approve, merge;
+▶ [Watch the 4-minute tour](https://cdn.jsdelivr.net/gh/jwuthri-cloud/Codly@4ede8ce617a3cdd7f4bd92fe0ad1d0f002a115a8/docs/media/codly-tour.mp4): ask the Lead, run its plan, approve, merge;
 then the Sims side: needs that drain with real work, breaks at the water cooler, the fridge, the sofa
 and the ping-pong table, moodlets, an exhausted agent going home, Buy mode; and a long-term agent
 of your own.
